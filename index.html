@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aerospa Education Science Tutor | Master the Sciences</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Three.js for 3D Orbital Aerospace Hero -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        aero: {
+                            navy: '#0B192C',
+                            dark: '#07111F',
+                            blue: '#0EA5E9',
+                            indigo: '#4F46E5',
+                            amber: '#F59E0B',
+                            surface: '#F8FAFC',
+                        },
+                        subject: {
+                            physics: '#4F46E5',
+                            math: '#E11D48',
+                            chem: '#0D9488',
+                            bio: '#16A34A',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(11, 25, 44, 0.08)',
+                        'card': '0 4px 20px -2px rgba(11, 25, 44, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle Dot Grid & Orbital Background Patterns */
+        .bg-dot-grid {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        .bg-light-grid {
+            background-image: radial-gradient(rgba(11, 25, 44, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Glassmorphism Nav & Cards */
+        .glass-nav {
+            background: rgba(11, 25, 44, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .glass-card-dark {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Canvas container for Three.js */
+        #hero-canvas-container {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+        /* Smooth hover lift */
+        .hover-lift {
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -10px rgba(11, 25, 44, 0.12);
+        }
+    </style>
+</head>
+<body class="bg-aero-surface text-slate-800 antialiased selection:bg-aero-blue selection:text-white">
+
+    <!-- ==================== NAVIGATION BAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-aero-blue to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                        <i data-lucide="orbit" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-lg tracking-tight text-white leading-none">AEROSPA</span>
+                        <span class="text-[10px] font-medium tracking-widest text-sky-400 uppercase mt-0.5">Science Tutor</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300" id="desktop-nav">
+                    <a href="#home" data-page="home" class="nav-link text-white hover:text-sky-400 transition-colors">Home</a>
+                    <a href="#courses" data-page="catalog" class="nav-link hover:text-white transition-colors">Courses</a>
+                    <a href="#exams" data-page="exams" class="nav-link hover:text-white transition-colors">Exams, Tests & Quizzes</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <button onclick="openModal('loginModal')" class="px-4 py-2 text-sm font-medium text-slate-200 hover:text-white transition-colors">
+                        Student Login
+                    </button>
+                    <button onclick="openModal('registerModal')" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/10 text-white text-sm font-medium transition-colors">
+                        Register
+                    </button>
+                    <button onclick="openModal('quizModal')" class="px-5 py-2.5 rounded-xl bg-aero-blue hover:bg-sky-400 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 transition-all hover:scale-[1.02]">
+                        Take Free Quiz
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-aero-dark border-b border-white/10 px-4 pt-2 pb-6 space-y-2">
+            <a href="#home" data-page="home" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-white font-medium bg-white/10">Home</a>
+            <a href="#courses" data-page="catalog" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5">Courses</a>
+            <a href="#exams" data-page="exams" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5">Exams, Tests & Quizzes</a>
+            <div class="pt-3 flex flex-col gap-2 border-t border-white/10">
+                <button onclick="openModal('loginModal')" class="w-full py-2.5 rounded-xl border border-white/20 text-white text-sm font-medium">Student Login</button>
+                <button onclick="openModal('registerModal')" class="w-full py-2.5 rounded-xl bg-white/10 text-white text-sm font-medium">Register</button>
+                <button onclick="openModal('quizModal')" class="w-full py-2.5 rounded-xl bg-aero-blue text-white text-sm font-semibold">Take Free Quiz</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== PAGE VIEWS CONTAINER ==================== -->
+    <main id="app-pages">
+        <!-- ==================== PAGE: HOME ==================== -->
+        <div id="page-home" class="page-view">
+    <!-- ==================== HERO SECTION (WITH 3D THREE.JS SCENE) ==================== -->
+    <section id="home" class="relative min-h-[92vh] flex items-center pt-20 overflow-hidden bg-gradient-to-br from-aero-dark via-aero-navy to-[#0F2440] text-white">
+        <!-- Subtle Background Dot Grid -->
+        <div class="absolute inset-0 bg-dot-grid opacity-60 pointer-events-none"></div>
+        <!-- Soft Ambient Glow -->
+        <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-sky-500/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-80 h-80 bg-indigo-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <!-- 3D Interactive Canvas Container -->
+        <div id="hero-canvas-container" class="opacity-90 lg:opacity-100"></div>
+
+        <!-- Hero Content Overlay -->
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16 lg:py-24 pointer-events-none">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 pointer-events-auto">
+                    <!-- Badge -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card-dark text-sky-300 text-xs font-semibold tracking-wide uppercase mb-6">
+                        <span class="w-2 h-2 rounded-full bg-aero-amber animate-pulse"></span>
+                        Next National Science Mock Exam Open
+                    </div>
+
+                    <!-- Headline -->
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                        Master the Sciences. <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-300">
+                            Test Your Limits.
+                        </span><br>
+                        Lead the Rankings.
+                    </h1>
+
+                    <!-- Subheadline -->
+                    <p class="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed mb-8">
+                        Your all-in-one STEM academy for expert tutoring, curated textbooks, timed competitive exams, and live national leaderboards across Physics, Mathematics, Chemistry, and Biology.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-wrap items-center gap-4">
+                        <a href="#catalog" onclick="navigateTo('catalog', event)" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-aero-blue hover:bg-sky-400 text-white font-semibold shadow-xl shadow-sky-500/25 transition-all hover:scale-[1.02]">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                            Explore Book Catalog
+                        </a>
+                        <button onclick="openModal('quizModal')" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl glass-card-dark hover:bg-white/10 text-white font-semibold transition-all">
+                            <i data-lucide="zap" class="w-5 h-5 text-aero-amber"></i>
+                            Take a Free Quiz
+                        </button>
+                    </div>
+
+                    <!-- Quick Interactive Stats Strip -->
+                    <div class="mt-12 pt-8 border-t border-white/10 grid grid-cols-3 gap-6 max-w-lg">
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-white">120+</div>
+                            <div class="text-xs text-slate-400 mt-1">Science Books & PDFs</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-sky-400">4.8k</div>
+                            <div class="text-xs text-slate-400 mt-1">Active Students</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-2xl sm:text-3xl font-bold text-aero-amber">98%</div>
+                            <div class="text-xs text-slate-400 mt-1">Exam Pass Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side hint for 3D interaction -->
+                <div class="hidden lg:flex lg:col-span-5 flex-col items-end justify-end h-full min-h-[380px]">
+                    <div class="glass-card-dark px-4 py-2 rounded-full text-xs text-slate-300 flex items-center gap-2 mt-auto">
+                        <i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5 text-sky-400"></i>
+                        Drag or move cursor to rotate the 3D Orbital Model
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PLATFORM PILLARS (4-CARD GRID) ==================== -->
+    <section class="relative -mt-12 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Pillar 1: Tutoring -->
+            <a href="#tutoring" onclick="navigateTo('tutoring', event)" class="bg-white rounded-2xl p-6 shadow-soft border border-slate-200/80 hover-lift group">
+                <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-4 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-aero-navy mb-1.5">Expert Tutoring</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">1-on-1 and small group live sessions in Physics, Math, Chem & Bio.</p>
+            </a>
+
+            <!-- Pillar 2: Science Books -->
+            <a href="#catalog" onclick="navigateTo('catalog', event)" class="bg-white rounded-2xl p-6 shadow-soft border border-slate-200/80 hover-lift group">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <i data-lucide="library" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-aero-navy mb-1.5">Science Books</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Curated textbooks, problem sets, and formula sheets ready for download.</p>
+            </a>
+
+            <!-- Pillar 3: Exams & Quizzes -->
+            <a href="#exams" onclick="navigateTo('exams', event)" class="bg-white rounded-2xl p-6 shadow-soft border border-slate-200/80 hover-lift group">
+                <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                    <i data-lucide="timer" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-aero-navy mb-1.5">Exams & Quizzes</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Timed mock exams and chapter quizzes with instant automated grading.</p>
+            </a>
+
+            <!-- Pillar 4: Results & Rankings -->
+            <a href="#exams" onclick="navigateTo('exams', event)" class="bg-white rounded-2xl p-6 shadow-soft border border-slate-200/80 hover-lift group">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-aero-navy mb-1.5">Results & Rankings</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Transparent score breakdowns and live leaderboards to track your rank.</p>
+            </a>
+        </div>
+    </section>
+        </div> <!-- /#page-home -->
+
+        <!-- ==================== PAGE: CATALOG (BOOKS) ==================== -->
+        <div id="page-catalog" class="page-view hidden pt-24">
+    <!-- ==================== FEATURED BOOKS CATALOG PREVIEW ==================== -->
+    <section id="catalog" class="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-aero-navy mt-2">Featured Science Books</h2>
+            </div>
+            <!-- Subject Filter Chips -->
+            <div class="flex flex-wrap gap-2" id="book-filters">
+                <button data-filter="all" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-aero-navy text-white transition-colors">All Subjects</button>
+                <button data-filter="physics" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-subject-physics transition-colors">Physics</button>
+                <button data-filter="math" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-subject-math transition-colors">Mathematics</button>
+                <button data-filter="chem" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-subject-chem transition-colors">Chemistry</button>
+                <button data-filter="bio" class="filter-chip px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-subject-bio transition-colors">Biology</button>
+            </div>
+        </div>
+
+        <!-- Book Grid -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="book-grid">
+            <!-- Book 1: Physics -->
+            <div class="book-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col" data-subject="physics">
+                <div class="h-44 bg-gradient-to-br from-indigo-900 to-indigo-600 p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-white/10"></div>
+                    <span class="self-start px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur text-white text-[11px] font-semibold uppercase tracking-wider">Physics</span>
+                    <div class="text-white font-display font-bold text-xl leading-tight">Classical Mechanics & Orbital Motion</div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2">Grade 11–12 • 320 Pages</p>
+                        <p class="text-sm text-slate-600 line-clamp-2">Comprehensive problem-solving guide with 150+ worked aerospace & kinematics examples.</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">FREE PDF</span>
+                        <button onclick="openToast('Preparing sample preview for Classical Mechanics...')" class="text-sm font-semibold text-aero-blue hover:text-indigo-700 flex items-center gap-1">
+                            Preview <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book 2: Math -->
+            <div class="book-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col" data-subject="math">
+                <div class="h-44 bg-gradient-to-br from-rose-900 to-rose-600 p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-white/10"></div>
+                    <span class="self-start px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur text-white text-[11px] font-semibold uppercase tracking-wider">Mathematics</span>
+                    <div class="text-white font-display font-bold text-xl leading-tight">Calculus & Analytical Geometry</div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2">Pre-University • 410 Pages</p>
+                        <p class="text-sm text-slate-600 line-clamp-2">Step-by-step mastery of limits, derivatives, integrals, and vector calculus for exams.</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="font-mono font-bold text-aero-navy text-sm">$12.00</span>
+                        <button onclick="openToast('Opening Calculus book details...')" class="text-sm font-semibold text-aero-blue hover:text-rose-700 flex items-center gap-1">
+                            Details <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book 3: Chemistry -->
+            <div class="book-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col" data-subject="chem">
+                <div class="h-44 bg-gradient-to-br from-teal-900 to-teal-600 p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-white/10"></div>
+                    <span class="self-start px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur text-white text-[11px] font-semibold uppercase tracking-wider">Chemistry</span>
+                    <div class="text-white font-display font-bold text-xl leading-tight">Organic Reactions & Stoichiometry</div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2">Grade 10–12 • 280 Pages</p>
+                        <p class="text-sm text-slate-600 line-clamp-2">Visual reaction maps, balancing drills, and high-yield exam revision summaries.</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">FREE PDF</span>
+                        <button onclick="openToast('Preparing sample preview for Organic Chemistry...')" class="text-sm font-semibold text-aero-blue hover:text-teal-700 flex items-center gap-1">
+                            Preview <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book 4: Biology -->
+            <div class="book-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col" data-subject="bio">
+                <div class="h-44 bg-gradient-to-br from-emerald-900 to-emerald-600 p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-white/10"></div>
+                    <span class="self-start px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur text-white text-[11px] font-semibold uppercase tracking-wider">Biology</span>
+                    <div class="text-white font-display font-bold text-xl leading-tight">Molecular Genetics & Ecosystems</div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2">All High School • 350 Pages</p>
+                        <p class="text-sm text-slate-600 line-clamp-2">Illustrated guide to cellular biology, DNA synthesis, and modern ecological science.</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="font-mono font-bold text-aero-navy text-sm">$10.00</span>
+                        <button onclick="openToast('Opening Biology book details...')" class="text-sm font-semibold text-aero-blue hover:text-emerald-700 flex items-center gap-1">
+                            Details <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+        </div> <!-- /#page-catalog -->
+
+        <!-- ==================== PAGE: EXAMS & RANKINGS ==================== -->
+        <div id="page-exams" class="page-view hidden pt-20">
+    <!-- ==================== UPCOMING EXAM & LIVE RANKINGS SNAPSHOT ==================== -->
+    <section id="exams" class="py-16 lg:py-20 bg-white border-b border-slate-200 bg-light-grid min-h-[75vh]">
+                <!-- Left: Upcoming Exam Countdown Card -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-aero-dark to-aero-navy rounded-3xl p-8 text-white flex flex-col justify-between relative overflow-hidden shadow-xl">
+                    <div class="absolute top-0 right-0 w-48 h-48 bg-aero-blue/20 rounded-full blur-3xl"></div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-6">
+                            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                            Scheduled Championship Test
+                        </div>
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold mb-3">Physics & Math Olympiad Qualifier</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-8">
+                            60 timed questions covering Mechanics, Electromagnetism, and Calculus. Top 10 ranked students earn scholarship tutoring vouchers and digital certificates.
+                        </p>
+
+                        <!-- Countdown Timer -->
+                        <div class="grid grid-cols-4 gap-3 mb-8" id="countdown-timer">
+                            <div class="bg-white/10 rounded-xl p-3 text-center backdrop-blur">
+                                <div class="font-mono text-2xl font-bold text-white" id="cd-days">04</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 mt-1">Days</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 text-center backdrop-blur">
+                                <div class="font-mono text-2xl font-bold text-white" id="cd-hours">18</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 mt-1">Hours</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 text-center backdrop-blur">
+                                <div class="font-mono text-2xl font-bold text-white" id="cd-mins">42</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 mt-1">Mins</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-3 text-center backdrop-blur">
+                                <div class="font-mono text-2xl font-bold text-aero-amber" id="cd-secs">15</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-300 mt-1">Secs</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openModal('quizModal')" class="w-full py-3.5 rounded-xl bg-aero-blue hover:bg-sky-400 text-white font-semibold shadow-lg transition-all flex items-center justify-center gap-2">
+                        Register for Next Exam <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Right: Live Leaderboard Snapshot -->
+                <div class="lg:col-span-7 bg-aero-surface rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold text-aero-navy">Top Performers This Week</h3>
+                                <p class="text-sm text-slate-500">Live verified results from our latest science assessments</p>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Updated Live
+                            </span>
+                        </div>
+
+                        <!-- Leaderboard Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                                        <th class="pb-3 pl-2">Rank</th>
+                                        <th class="pb-3">Student</th>
+                                        <th class="pb-3">Subject</th>
+                                        <th class="pb-3 text-right pr-2">Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200/70 text-sm">
+                                    <tr class="hover:bg-white transition-colors">
+                                        <td class="py-3.5 pl-2">
+                                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-mono font-bold text-xs">1</span>
+                                        </td>
+                                        <td class="py-3.5 font-semibold text-aero-navy">Abebe T. <span class="text-xs font-normal text-slate-400 ml-1">#AS-4092</span></td>
+                                        <td class="py-3.5"><span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold">Physics</span></td>
+                                        <td class="py-3.5 text-right pr-2 font-mono font-bold text-aero-navy">98.5%</td>
+                                    </tr>
+                                    <tr class="hover:bg-white transition-colors">
+                                        <td class="py-3.5 pl-2">
+                                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-mono font-bold text-xs">2</span>
+                                        </td>
+                                        <td class="py-3.5 font-semibold text-aero-navy">Mekdes B. <span class="text-xs font-normal text-slate-400 ml-1">#AS-3810</span></td>
+                                        <td class="py-3.5"><span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-xs font-semibold">Mathematics</span></td>
+                                        <td class="py-3.5 text-right pr-2 font-mono font-bold text-aero-navy">96.2%</td>
+                                    </tr>
+                                    <tr class="hover:bg-white transition-colors">
+                                        <td class="py-3.5 pl-2">
+                                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-700 font-mono font-bold text-xs">3</span>
+                                        </td>
+                                        <td class="py-3.5 font-semibold text-aero-navy">Dawit G. <span class="text-xs font-normal text-slate-400 ml-1">#AS-4155</span></td>
+                                        <td class="py-3.5"><span class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 text-xs font-semibold">Chemistry</span></td>
+                                        <td class="py-3.5 text-right pr-2 font-mono font-bold text-aero-navy">95.0%</td>
+                                    </tr>
+                                    <tr class="hover:bg-white transition-colors">
+                                        <td class="py-3.5 pl-2">
+                                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-500 font-mono font-semibold text-xs">4</span>
+                                        </td>
+                                        <td class="py-3.5 font-medium text-slate-700">Sara K. <span class="text-xs font-normal text-slate-400 ml-1">#AS-3991</span></td>
+                                        <td class="py-3.5"><span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold">Biology</span></td>
+                                        <td class="py-3.5 text-right pr-2 font-mono font-bold text-slate-700">93.8%</td>
+                                    </tr>
+                                    <tr class="hover:bg-white transition-colors">
+                                        <td class="py-3.5 pl-2">
+                                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-slate-500 font-mono font-semibold text-xs">5</span>
+                                        </td>
+                                        <td class="py-3.5 font-medium text-slate-700">Yonas M. <span class="text-xs font-normal text-slate-400 ml-1">#AS-4204</span></td>
+                                        <td class="py-3.5"><span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 text-xs font-semibold">Physics</span></td>
+                                        <td class="py-3.5 text-right pr-2 font-mono font-bold text-slate-700">92.4%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Result Lookup Bar -->
+                    <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
+                        <input id="roll-lookup-input" type="text" placeholder="Enter Student ID (e.g. #AS-4092)" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                        <button onclick="lookupResult()" class="px-6 py-2.5 rounded-xl bg-aero-navy hover:bg-slate-800 text-white text-sm font-semibold transition-colors">
+                            Check My Result
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+        </div> <!-- /#page-exams -->
+
+        <!-- ==================== PAGE: NATURE NEWS ==================== -->
+        <div id="page-news" class="page-view hidden pt-24">
+    <!-- ==================== NATURE & SCIENCE NEWS ==================== -->
+    <section id="news" class="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[75vh]">
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-aero-navy mt-2">Latest Nature & Space News</h2>
+            </div>
+            <button onclick="openToast('Full News Archive page coming next!')" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-aero-blue hover:text-aero-navy">
+                View All Articles <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- News Card 1 -->
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col">
+                <div class="h-48 bg-gradient-to-tr from-slate-900 to-sky-800 flex items-center justify-center text-white relative">
+                    <i data-lucide="telescope" class="w-12 h-12 opacity-60"></i>
+                    <span class="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-white/90 text-aero-navy text-[11px] font-bold">Astrophysics</span>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-xs text-slate-400 mb-2">Jan 2027 • 4 min read</div>
+                    <h3 class="font-display font-bold text-lg text-aero-navy mb-2">How Deep-Space Probes Use Gravitational Slingshots</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1">Learn the real-world Newtonian physics and orbital mechanics behind interplanetary trajectory boosts.</p>
+                    <button onclick="openToast('Opening article...')" class="text-sm font-semibold text-aero-blue hover:underline text-left">Read Article →</button>
+                </div>
+            </article>
+
+            <!-- News Card 2 -->
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col">
+                <div class="h-48 bg-gradient-to-tr from-emerald-900 to-teal-600 flex items-center justify-center text-white relative">
+                    <i data-lucide="leaf" class="w-12 h-12 opacity-60"></i>
+                    <span class="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-white/90 text-emerald-800 text-[11px] font-bold">Nature & Biology</span>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-xs text-slate-400 mb-2">Dec 2026 • 5 min read</div>
+                    <h3 class="font-display font-bold text-lg text-aero-navy mb-2">New Discoveries in High-Altitude Highland Ecosystems</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1">Researchers map unique plant adaptations thriving in low-oxygen alpine climates.</p>
+                    <button onclick="openToast('Opening article...')" class="text-sm font-semibold text-aero-blue hover:underline text-left">Read Article →</button>
+                </div>
+            </article>
+
+            <!-- News Card 3 -->
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-card hover-lift flex flex-col">
+                <div class="h-48 bg-gradient-to-tr from-indigo-900 to-purple-700 flex items-center justify-center text-white relative">
+                    <i data-lucide="atom" class="w-12 h-12 opacity-60"></i>
+                    <span class="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-white/90 text-indigo-800 text-[11px] font-bold">Chemistry</span>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <div class="text-xs text-slate-400 mb-2">Dec 2026 • 3 min read</div>
+                    <h3 class="font-display font-bold text-lg text-aero-navy mb-2">Breakthroughs in Solid-State Battery Electrolytes</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1">A quick breakdown of the electrochemistry powering next-generation energy storage.</p>
+                    <button onclick="openToast('Opening article...')" class="text-sm font-semibold text-aero-blue hover:underline text-left">Read Article →</button>
+                </div>
+            </article>
+        </div>
+    </section>
+        </div> <!-- /#page-news -->
+
+        <!-- ==================== PAGE: TUTORING ==================== -->
+        <div id="page-tutoring" class="page-view hidden pt-28">
+    <!-- ==================== TUTORING ENROLLMENT CTA BANNER ==================== -->
+    <section id="tutoring" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 min-h-[70vh]">
+        <div class="bg-aero-navy rounded-3xl p-8 sm:p-12 lg:p-16 text-white relative overflow-hidden shadow-2xl">
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-aero-blue/20 rounded-full blur-3xl"></div>
+            <div class="relative z-10 grid lg:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold mb-4">Need Personal Guidance in Physics or Math?</h2>
+                    <p class="text-slate-300 text-base leading-relaxed">
+                        Book a diagnostic consultation and get paired with an Aerospa Science Tutor for tailored 1-on-1 or small group sessions.
+                    </p>
+                </div>
+                <form onsubmit="handleEnrollSubmit(event)" class="flex flex-col sm:flex-row gap-3">
+                    <input type="email" required placeholder="Enter parent or student email" class="flex-1 px-5 py-3.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                    <button type="submit" class="px-7 py-3.5 rounded-xl bg-aero-amber hover:bg-amber-400 text-aero-navy font-bold shadow-lg transition-colors whitespace-nowrap">
+                        Book Free Consultation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+        </div> <!-- /#page-tutoring -->
+
+        <!-- ==================== PAGE: ABOUT US ==================== -->
+        <div id="page-about" class="page-view hidden pt-28 pb-20">
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[65vh]">
+                <div class="max-w-3xl mb-12">
+                    <span class="text-aero-blue font-semibold text-xs uppercase tracking-widest">About Aerospa</span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-aero-navy mt-2 mb-4">Empowering the Next Generation of Scientists</h2>
+                    <p class="text-slate-600 text-lg leading-relaxed">
+                        Aerospa Education Science Tutor combines rigorous Physics, Mathematics, Chemistry, and Biology tutoring with curated digital books, timed competitive exams, and live national leaderboards.
+                    </p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+                        <div class="font-mono text-3xl font-bold text-aero-navy mb-1">4,800+</div>
+                        <div class="text-sm text-slate-500">Students Tutored & Tested</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+                        <div class="font-mono text-3xl font-bold text-aero-blue mb-1">120+</div>
+                        <div class="text-sm text-slate-500">Science Books & PDFs</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+                        <div class="font-mono text-3xl font-bold text-emerald-600 mb-1">98%</div>
+                        <div class="text-sm text-slate-500">Exam Success Rate</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
+                        <div class="font-mono text-3xl font-bold text-aero-amber mb-1">24/7</div>
+                        <div class="text-sm text-slate-500">Online Quiz & Result Portal</div>
+                    </div>
+                </div>
+            </section>
+        </div> <!-- /#page-about -->
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer id="about" class="bg-aero-dark text-slate-400 border-t border-white/10 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-aero-blue flex items-center justify-center">
+                            <i data-lucide="orbit" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="font-display font-bold text-white text-lg">AEROSPA</span>
+                    </div>
+                    <p class="text-sm leading-relaxed">
+                        Empowering the next generation of scientists, engineers, and thinkers through structured tutoring, open books, and competitive assessments.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Platform</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#catalog" class="hover:text-sky-400 transition-colors">Book Catalog</a></li>
+                        <li><a href="#tutoring" class="hover:text-sky-400 transition-colors">Tutoring Programs</a></li>
+                        <li><a href="#exams" class="hover:text-sky-400 transition-colors">Exams & Quizzes</a></li>
+                        <li><a href="#exams" class="hover:text-sky-400 transition-colors">Official Rankings</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Subjects</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#catalog" class="hover:text-sky-400 transition-colors">Physics & Mechanics</a></li>
+                        <li><a href="#catalog" class="hover:text-sky-400 transition-colors">Mathematics & Calculus</a></li>
+                        <li><a href="#catalog" class="hover:text-sky-400 transition-colors">Chemistry</a></li>
+                        <li><a href="#catalog" class="hover:text-sky-400 transition-colors">Biology & Nature News</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li>info@aerospa-education.org</li>
+                        <li>+251 900 000 000</li>
+                        <li>Bahir Dar, Ethiopia</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs gap-4">
+                <p>© 2027 Aerospa Education Science Tutor. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white">Academic Integrity</a>
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS & TOAST ==================== -->
+    <!-- Quick Quiz / Registration Modal -->
+    <div id="quizModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative">
+            <button onclick="closeModal('quizModal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-aero-blue flex items-center justify-center mb-4">
+                <i data-lucide="zap" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-aero-navy mb-2">Quick Diagnostic Quiz</h3>
+            <p class="text-sm text-slate-600 mb-6">Select your subject to launch a 5-minute interactive practice test and see where you rank.</p>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <button onclick="startQuickQuiz('Physics')" class="p-3 rounded-xl border border-slate-200 hover:border-indigo-600 hover:bg-indigo-50 text-sm font-semibold text-aero-navy transition-colors">Physics</button>
+                <button onclick="startQuickQuiz('Mathematics')" class="p-3 rounded-xl border border-slate-200 hover:border-rose-600 hover:bg-rose-50 text-sm font-semibold text-aero-navy transition-colors">Mathematics</button>
+                <button onclick="startQuickQuiz('Chemistry')" class="p-3 rounded-xl border border-slate-200 hover:border-teal-600 hover:bg-teal-50 text-sm font-semibold text-aero-navy transition-colors">Chemistry</button>
+                <button onclick="startQuickQuiz('Biology')" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-sm font-semibold text-aero-navy transition-colors">Biology</button>
+            </div>
+            <button onclick="closeModal('quizModal')" class="w-full py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Student Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative">
+            <button onclick="closeModal('loginModal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-display text-2xl font-bold text-aero-navy mb-2">Student Portal</h3>
+            <p class="text-sm text-slate-600 mb-6">Sign in to access purchased books, tutoring schedules, and exam results.</p>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Student ID or Email</label>
+                    <input type="text" required placeholder="#AS-4092" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-aero-navy hover:bg-slate-800 text-white font-semibold text-sm transition-colors">Sign In</button>
+            </form>
+            <p class="text-xs text-slate-500 text-center mt-5">
+                New to Aerospa?
+                <button type="button" onclick="closeModal('loginModal'); openModal('registerModal');" class="font-semibold text-aero-blue hover:underline ml-1">Create an account</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Student Registration Modal -->
+    <div id="registerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('registerModal')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-aero-blue flex items-center justify-center mb-4">
+                <i data-lucide="user-plus" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-aero-navy mb-2">Student Registration</h3>
+            <p class="text-sm text-slate-600 mb-6">Create your Aerospa account to access courses, timed exams, and live rankings.</p>
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input id="reg-name" type="text" required placeholder="e.g. Abebe Tadesse" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email or Phone Number</label>
+                    <input id="reg-contact" type="text" required placeholder="student@example.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Grade / Level</label>
+                        <select id="reg-grade" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                            <option value="Grade 9">Grade 9</option>
+                            <option value="Grade 10">Grade 10</option>
+                            <option value="Grade 11">Grade 11</option>
+                            <option value="Grade 12">Grade 12</option>
+                            <option value="University">University</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Focus Subject</label>
+                        <select id="reg-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                            <option value="Physics">Physics</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="All Sciences">All Sciences</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" required minlength="6" placeholder="Create a password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-aero-blue">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-aero-blue hover:bg-sky-400 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 transition-colors">
+                    Create Account
+                </button>
+            </form>
+            <p class="text-xs text-slate-500 text-center mt-5">
+                Already have an account?
+                <button type="button" onclick="closeModal('registerModal'); openModal('loginModal');" class="font-semibold text-aero-blue hover:underline ml-1">Sign In</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 bg-aero-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-white/10 text-sm font-medium max-w-sm">
+        <i data-lucide="info" class="w-5 h-5 text-sky-400 shrink-0"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==================== SINGLE-PAGE NAVIGATION ====================
+        function navigateTo(pageId, event) {
+            if (event) event.preventDefault();
+
+            // Hide all pages and show the selected one
+            document.querySelectorAll('.page-view').forEach(page => {
+                page.classList.add('hidden');
+            });
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+
+            // Update desktop active nav styling
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('text-white');
+                    link.classList.remove('text-slate-300');
+                } else {
+                    link.classList.remove('text-white');
+                    link.classList.add('text-slate-300');
+                }
+            });
+
+            // Update mobile active nav styling
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('text-white', 'bg-white/10');
+                    link.classList.remove('text-slate-300');
+                } else {
+                    link.classList.remove('text-white', 'bg-white/10');
+                    link.classList.add('text-slate-300');
+                }
+            });
+
+            // Close mobile menu if open and scroll to top
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Bind click handlers to all menu links
+        document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const pageId = link.getAttribute('data-page');
+                navigateTo(pageId, e);
+            });
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Book Filter Logic
+        const filterChips = document.querySelectorAll('.filter-chip');
+        const bookCards = document.querySelectorAll('.book-card');
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                // Update active chip style
+                filterChips.forEach(c => {
+                    c.classList.remove('bg-aero-navy', 'text-white');
+                    c.classList.add('bg-white', 'text-slate-600');
+                });
+                chip.classList.add('bg-aero-navy', 'text-white');
+                chip.classList.remove('bg-white', 'text-slate-600');
+
+                const filter = chip.getAttribute('data-filter');
+                bookCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-subject') === filter) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Countdown Timer Simulation
+        let totalSeconds = (4 * 86400) + (18 * 3600) + (42 * 60) + 15;
+        setInterval(() => {
+            if (totalSeconds > 0) totalSeconds--;
+            const d = Math.floor(totalSeconds / 86400);
+            const h = Math.floor((totalSeconds % 86400) / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+        }, 1000);
+
+        // Modal Helpers
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Toast Helper (replaces alert())
+        let toastTimeout;
+        function openToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
+
+        function startQuickQuiz(subject) {
+            closeModal('quizModal');
+            openToast(`Launching ${subject} Diagnostic Quiz module...`);
+        }
+
+        function lookupResult() {
+            const val = document.getElementById('roll-lookup-input').value.trim();
+            if (!val) {
+                openToast('Please enter a valid Student ID (e.g. #AS-4092).');
+                return;
+            }
+            openToast(`Verified result found for ${val}: Score 98.5% (Rank #1).`);
+        }
+
+        function handleEnrollSubmit(e) {
+            e.preventDefault();
+            openToast('Thank you! A tutoring advisor will contact you shortly.');
+            e.target.reset();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            closeModal('loginModal');
+            openToast('Signed in successfully to the Student Portal.');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const randomId = '#AS-' + Math.floor(1000 + Math.random() * 9000);
+            closeModal('registerModal');
+            openToast(`Welcome, ${name}! Registered successfully. Your Student ID is ${randomId}.`);
+            e.target.reset();
+        }
+
+        // ==================== THREE.JS 3D ORBITAL AEROSPACE SCENE ====================
+        function initThreeScene() {
+            const container = document.getElementById('hero-canvas-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 11;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Main Group shifted right on desktop so it sits beside the headline
+            const mainGroup = new THREE.Group();
+            const updateGroupPosition = () => {
+                if (window.innerWidth >= 1024) {
+                    mainGroup.position.set(2.8, 0.1, 0);
+                } else {
+                    mainGroup.position.set(0, 0, -2);
+                }
+            };
+            updateGroupPosition();
+            scene.add(mainGroup);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0x38bdf8, 2.5, 50);
+            pointLight.position.set(6, 6, 8);
+            scene.add(pointLight);
+            const amberLight = new THREE.PointLight(0xf59e0b, 1.5, 40);
+            amberLight.position.set(-6, -4, 5);
+            scene.add(amberLight);
+
+            // Central Wireframe Core (Planet / Atomic Nucleus)
+            const coreGeo = new THREE.IcosahedronGeometry(1.5, 2);
+            const coreMat = new THREE.MeshStandardMaterial({
+                color: 0x0ea5e9,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.35,
+            });
+            const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            mainGroup.add(coreMesh);
+
+            // Inner glowing solid sphere
+            const innerGeo = new THREE.SphereGeometry(0.95, 32, 32);
+            const innerMat = new THREE.MeshStandardMaterial({
+                color: 0x0b192c,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.4,
+                roughness: 0.3,
+                metalness: 0.8
+            });
+            const innerSphere = new THREE.Mesh(innerGeo, innerMat);
+            mainGroup.add(innerSphere);
+
+            // Orbital Rings + Satellites
+            const orbits = [];
+            const ringConfigs = [
+                { radius: 2.6, tube: 0.025, color: 0x38bdf8, rotX: 1.2, rotY: 0.4, speed: 0.012, satColor: 0xf59e0b },
+                { radius: 3.4, tube: 0.02, color: 0x818cf8, rotX: -0.9, rotY: 0.7, speed: -0.008, satColor: 0x38bdf8 },
+                { radius: 4.1, tube: 0.015, color: 0x2dd4bf, rotX: 0.4, rotY: -1.1, speed: 0.006, satColor: 0xffffff }
+            ];
+
+            ringConfigs.forEach(cfg => {
+                const pivot = new THREE.Group();
+                pivot.rotation.x = cfg.rotX;
+                pivot.rotation.y = cfg.rotY;
+
+                const ringGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 16, 100);
+                const ringMat = new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.65 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                pivot.add(ring);
+
+                // Orbiting Satellite / Electron Sphere
+                const satGeo = new THREE.SphereGeometry(0.14, 16, 16);
+                const satMat = new THREE.MeshStandardMaterial({
+                    color: cfg.satColor,
+                    emissive: cfg.satColor,
+                    emissiveIntensity: 0.8
+                });
+                const satellite = new THREE.Mesh(satGeo, satMat);
+                satellite.position.set(cfg.radius, 0, 0);
+                pivot.add(satellite);
+
+                mainGroup.add(pivot);
+                orbits.push({ pivot, speed: cfg.speed });
+            });
+
+            // Floating Starfield / Particle Cloud
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlesCount = 260;
+            const posArray = new Float32Array(particlesCount * 3);
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 18;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.055,
+                color: 0xbae6fd,
+                transparent: true,
+                opacity: 0.65
+            });
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            // Mouse / Drag Interactive Rotation
+            let targetX = 0;
+            let targetY = 0;
+            window.addEventListener('mousemove', (e) => {
+                targetX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+                targetY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+            });
+
+            // Handle Window Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                updateGroupPosition();
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                coreMesh.rotation.y += 0.004;
+                coreMesh.rotation.x += 0.002;
+                particlesMesh.rotation.y -= 0.0008;
+
+                orbits.forEach(o => {
+                    o.pivot.rotation.z += o.speed;
+                });
+
+                // Smoothly interpolate toward mouse cursor
+                mainGroup.rotation.y += (targetX - mainGroup.rotation.y) * 0.04;
+                mainGroup.rotation.x += (targetY - mainGroup.rotation.x) * 0.04;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Start 3D Scene on Load
+        window.onload = function () {
+            initThreeScene();
+        };
+    </script>
+</body>
+</html>
